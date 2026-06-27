@@ -29,7 +29,6 @@ public:
 	// Which note number is normal playback speed.
 	uint8_t rootNote = 60;
 
-    boolean quantiseRootCV = true;
     boolean quantiseRootPot = true;
 
 	uint16_t crossfadeTime = 25; // milliseconds of fade in/out on switching
@@ -41,15 +40,11 @@ public:
 	boolean chanPotImmediate = true; // Settings for Pot / CV response.
 	boolean chanCVImmediate = true; // TRUE means it jumps directly when you move or change.
 
-	boolean startPotImmediate = false; // FALSE means it only has an effect when RESET is pushed or triggered
 	boolean startCVImmediate = false;
 
 	boolean looping = false; // When a file finishes, start again from the beginning
 
 	boolean sort = true; // By default we sort the directory contents.
-
-	// Use start pot and cv to control speed instead of start point
-	boolean pitchMode = false;
 
 	// If this is true we'll read any .wav files and try to play them
 	// if not we'll only play 44khz, 16bit mono files

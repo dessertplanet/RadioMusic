@@ -142,9 +142,7 @@ void AudioEngine::changeTo(AudioFileInfo* fileInfo, unsigned long start) {
 	currentFileInfo = fileInfo;
 
 	// Re-apply speed limits
-	if(settings->pitchMode) {
-		setPlaybackSpeed(currentPlayer->playbackSpeed);
-	}
+	setPlaybackSpeed(currentPlayer->playbackSpeed);
 
 	if(settings->hardSwap) {
 		// If we allow all audio file types then no crossfades, just hard

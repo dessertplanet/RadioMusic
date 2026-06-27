@@ -35,31 +35,22 @@ void Interface::init(int fileSize, int channels, const Settings& settings, PlayS
 	// make it backwards compatible with the old 10-bit cv and divider
 	startCVDivider = settings.startCVDivider * (ADC_MAX_VALUE / 1024);
 
-	pitchMode = settings.pitchMode;
+	quantiseRootPot = settings.quantiseRootPot;
+	rootNoteBase = settings.lowNote;
+	rootNotePot = settings.rootNote - rootNoteBase;
+	rootNote = settings.rootNote;
 
-    if(pitchMode) {
-        quantiseRootCV = settings.quantiseRootCV;
-        quantiseRootPot = settings.quantiseRootPot;
+	D(Serial.print("Set Start Range ");Serial.println(ADC_MAX_VALUE / startCVDivider););
+	startCVInput.setRange(0.0, ADC_MAX_VALUE / startCVDivider, false);
+	startCVInput.setAverage(true);
+	startCVInput.borderThreshold = 32;
 
-        float lowNote = settings.lowNote + 0.5;
-        startCVInput.setRange(lowNote, lowNote + settings.noteRange, quantiseRootCV);
-        startPotInput.setRange(0.0,48, quantiseRootPot);
-        startCVInput.borderThreshold = 64;
-        startPotInput.borderThreshold = 64;
-    } else {
-    	D(Serial.print("Set Start Range ");Serial.println(ADC_MAX_VALUE / startCVDivider););
-    	startPotInput.setRange(0.0, ADC_MAX_VALUE / startCVDivider, false);
-    	startCVInput.setRange(0.0, ADC_MAX_VALUE / startCVDivider, false);
-        startPotInput.setAverage(true);
-        startCVInput.setAverage(true);
-        startCVInput.borderThreshold = 32;
-        startPotInput.borderThreshold = 32;
-    }
+	startPotInput.setRange(0.0, 48, quantiseRootPot);
+	startPotInput.borderThreshold = 64;
 
 	channelPotImmediate = settings.chanPotImmediate;
 	channelCVImmediate = settings.chanCVImmediate;
 
-	startPotImmediate = settings.startPotImmediate;
 	startCVImmediate = settings.startCVImmediate;
 
 	setChannelCount(channels);
@@ -80,10 +71,12 @@ void Interface::setChannelCount(uint16_t count) {
 uint16_t Interface::update() {
 
 	uint16_t channelChanged = updateChannelControls();
-	uint16_t startChanged = pitchMode ? updateRootControls() : updateStartControls();
+	uint16_t startChanged = updateStartControls();
+	uint16_t rootChanged = updateRootControls();
 
 	changes = channelChanged;
 	changes |= startChanged;
+	changes |= rootChanged;
 	changes |= updateButton();
 
 	if(resetCVHigh || (changes & BUTTON_SHORT_PRESS)) {
@@ -132,14 +125,6 @@ uint16_t Interface::updateStartControls() {
 	uint16_t changes = 0;
 
 	boolean cvChanged = startCVInput.update();
-	boolean potChanged = startPotInput.update();
-
-	if(potChanged) {
-		changes |= TIME_POT_CHANGED;
-		if(startPotImmediate) {
-			changes |= CHANGE_START_NOW;
-		}
-	}
 
 	if(cvChanged) {
 		changes |= TIME_CV_CHANGED;
@@ -148,7 +133,7 @@ uint16_t Interface::updateStartControls() {
 		}
 	}
 
-	start = constrain(((startCVInput.currentValue * startCVDivider) + (startPotInput.currentValue * startCVDivider)),0,ADC_MAX_VALUE);
+	start = constrain((startCVInput.currentValue * startCVDivider),0,ADC_MAX_VALUE);
 
 	if(changes) {
 //		D(
@@ -159,8 +144,7 @@ uint16_t Interface::updateStartControls() {
 //				Serial.print("\t");
 //				Serial.println(startPotInput.currentValue);
 //		);
-		D(startPotInput.printDebug(););
-//		D(startCVInput.printDebug(););
+		D(startCVInput.printDebug(););
 	}
 	return changes;
 }
@@ -170,34 +154,14 @@ uint16_t Interface::updateRootControls() {
 
 	uint16_t change = 0;
 
-	boolean cvChanged = startCVInput.update();
 	boolean potChanged = startPotInput.update();
 
     // early out if no changes
-    if(!cvChanged && !potChanged) {
+	if(!potChanged) {
     	return change;
     }
 
     float rootPot = startPotInput.currentValue;
-    float rootCV = startCVInput.currentValue;
-
-    if(cvChanged) {
-    	D(
-    		Serial.println("CV Changed");
-    	);
-    	if(quantiseRootCV) {
-        	rootNoteCV = floor(rootCV);
-        	if(rootNoteCV != rootNoteCVOld) {
-        		D(
-					Serial.print("CV ");Serial.println(startCVInput.inputValue);
-        		);
-        		change |= ROOT_CV_CHANGED;
-        	}
-    	} else {
-    		rootNoteCV = rootCV;
-    		change |= ROOT_CV_CHANGED;
-    	}
-    }
 
     if(potChanged) {
     	D(
@@ -217,7 +181,7 @@ uint16_t Interface::updateRootControls() {
     	}
     }
 
-	rootNote = rootNoteCV + rootNotePot;
+	rootNote = rootNoteBase + rootNotePot;
 
     // Flag note changes when the note index itself changes
     if(floor(rootNote) != rootNoteOld) {

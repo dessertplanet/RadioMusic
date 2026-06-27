@@ -85,10 +85,7 @@ void Settings::read() {
 //	chanCVImmediate = false;
 //	quantizeNote = true;
 //	startCVImmediate = true;
-//	startPotImmediate = true;
 //	quantiseRootPot = true;
-//	quantiseRootCV = true;
-//	pitchMode = true;
 //	startCVDivider = 1;
 
 #ifdef TEST_RADIO_MODE
@@ -100,16 +97,12 @@ void Settings::read() {
 #endif
 
 	if(!loopMode) {
-		if(pitchMode) {
-			loopMode = LOOP_MODE_START_POINT;
-		} else {
-			loopMode = LOOP_MODE_RADIO;
-		}
+		loopMode = LOOP_MODE_RADIO;
 	}
 
 	D(Serial.print("Loop mode ");Serial.println(loopMode););
 
-	if(anyAudioFiles || pitchMode) {
+	if(anyAudioFiles) {
 		hardSwap = true;
 	}
 }
@@ -121,12 +114,10 @@ void Settings::drumMode() {
 	meterHide=2000;
 	chanPotImmediate=1;
 	chanCVImmediate=1;
-	startPotImmediate=1;
 	startCVImmediate=1;
 	startCVDivider=1;
 	looping=1;
 	sort=1;
-	pitchMode=1;
 	hardSwap = true;
 	anyAudioFiles = true;
 	loopMode = LOOP_MODE_START_POINT;
@@ -139,12 +130,10 @@ void Settings::radioMode() {
 	meterHide=2000;
 	chanPotImmediate=1;
 	chanCVImmediate=1;
-	startPotImmediate=0;
 	startCVImmediate=0;
 	startCVDivider=2;
 	looping=1;
 	sort=1;
-	pitchMode=0;
 	hardSwap = false;
 	anyAudioFiles = false;
 	loopMode = LOOP_MODE_RADIO;
@@ -186,10 +175,6 @@ void Settings::applySetting(String settingName, String settingValue) {
 		chanCVImmediate = toBoolean(settingValue);
 	}
 
-	if (settingName.equalsIgnoreCase("startPotImmediate")) {
-		startPotImmediate = toBoolean(settingValue);
-	}
-
 	if (settingName.equalsIgnoreCase("startCVImmediate")) {
 		startCVImmediate = toBoolean(settingValue);
 	}
@@ -208,10 +193,6 @@ void Settings::applySetting(String settingName, String settingValue) {
 
 	if(settingName.equalsIgnoreCase("anyAudioFiles")) {
 		anyAudioFiles = toBoolean(settingValue);
-	}
-
-	if(settingName.equalsIgnoreCase("pitchMode")) {
-		pitchMode = toBoolean(settingValue);
 	}
 
 	if(settingName.equalsIgnoreCase("hardSwap")) {
@@ -234,9 +215,6 @@ void Settings::applySetting(String settingName, String settingValue) {
 		loopMode = settingValue.toInt();
 	}
 
-	if(settingName.equalsIgnoreCase("quantiseNoteCV") || settingName.equalsIgnoreCase("quantizeRootCV")) {
-		quantiseRootCV = toBoolean(settingValue);
-	}
 	if(settingName.equalsIgnoreCase("quantiseNotePot") || settingName.equalsIgnoreCase("quantizeRootPot")) {
 		quantiseRootPot = toBoolean(settingValue);
 	}
@@ -281,8 +259,6 @@ void Settings::write() {
 	settingsFile.println(chanPotImmediate);
 	settingsFile.print("chanCVImmediate=");
 	settingsFile.println(chanCVImmediate);
-	settingsFile.print("startPotImmediate=");
-	settingsFile.println(startPotImmediate);
 	settingsFile.print("startCVImmediate=");
 	settingsFile.println(startCVImmediate);
 	settingsFile.print("startCVDivider=");
@@ -291,8 +267,6 @@ void Settings::write() {
 	settingsFile.println(looping);
 	settingsFile.print("sort=");
 	settingsFile.println(sort);
-	settingsFile.print("pitchMode=");
-	settingsFile.println(pitchMode);
 	// close the file:
 	settingsFile.close();
 }

@@ -15,7 +15,6 @@
 #define RESET_BUTTON 8 		// Reset button
 #define RESET_CV 9 		// Reset pulse input
 
-#define TIME_POT_CHANGED 	1
 #define TIME_CV_CHANGED 	1 << 1
 #define CHANNEL_CHANGED 	1 << 2
 #define CHANGE_START_NOW 	1 << 3
@@ -24,7 +23,6 @@
 #define BUTTON_LONG_RELEASE 1 << 6
 #define BUTTON_PULSE 		1 << 7
 #define RESET_TRIGGERED 	1 << 8
-#define ROOT_CV_CHANGED		1 << 9
 #define ROOT_POT_CHANGED	1 << 10
 #define ROOT_NOTE_CHANGED	1 << 11
 
@@ -38,12 +36,10 @@
 
 class Interface {
 public:
-	boolean quantiseRootCV = true;
 	boolean quantiseRootPot = true;
 
-	float rootNoteCV = 36;
-	float rootNotePot = 36;
-	float rootNote = 36;
+	float rootNotePot = 24;
+	float rootNote = 60;
 
 	boolean buttonHeld = false;
 	unsigned long start = 0;
@@ -80,18 +76,16 @@ private:
 	uint16_t startCVDivider = 1;
 	boolean channelPotImmediate = true;
 	boolean channelCVImmediate = true;
-	boolean startPotImmediate = true;
 	boolean startCVImmediate = true;
 
 	uint16_t channelCount = 0;
+	float rootNoteBase = 36;
 	float rootNoteOld = -100;
 	float rootNotePotOld = -100;
-	float rootNoteCVOld = -100;
 
 	uint16_t updateChannelControls();
 	uint16_t updateStartControls();
 	uint16_t updateRootControls();
-	boolean pitchMode = false;
 };
 
 #endif

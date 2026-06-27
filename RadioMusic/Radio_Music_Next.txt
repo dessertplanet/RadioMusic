@@ -9,9 +9,7 @@ At the moment its 16 banks of 48 files because of memory limitations. Optimising
 Pitch Control
 -------------
 
-add 'pitchMode=1' to the config.
-
-In pitchMode any retrigger (either button or RESET input) will play the file from the start.
+The Start knob controls pitch. The Start CV input controls reset start position.
 
 Wav Files 
 ---------
